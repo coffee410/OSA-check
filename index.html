@@ -48,11 +48,10 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,B
 .tilt{position:relative;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);transition:transform .08s ease-out;transform-style:preserve-3d}
 .photo,.photo svg,.photo img{display:block;width:100%;height:auto}
 .photo img{aspect-ratio:3/2;object-fit:cover}
-.heat{position:absolute;inset:0;background:radial-gradient(circle at 50% 46%, rgba(225,75,74,.72), rgba(239,159,39,.5) 32%, rgba(240,153,123,.28) 52%, rgba(240,153,123,0) 70%);pointer-events:none;transition:opacity .25s}
-.heat.off{opacity:0}
 .seg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .25s}
+.seg.off{opacity:0}
 .legend{position:absolute;left:10px;bottom:10px;display:flex;align-items:center;gap:6px;font-size:11px;color:#fff;background:rgba(0,0,0,.42);padding:4px 8px;border-radius:20px}
-.legend .dot{width:9px;height:9px;border-radius:50%;background:#e24b4a}
+.legend .line{width:16px;height:0;border-top:3px solid #39d39f;border-radius:2px}
 .ctrl{display:flex;justify-content:flex-end;margin:0 2px 14px}
 .toggle{font-size:12px;color:var(--muted);background:none;border:none;cursor:pointer}
 .pbtn{width:100%;padding:13px 0;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:#fff}
@@ -124,15 +123,14 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,B
     <div class="hero" id="hero">
       <div class="tilt" id="tilt">
         <div class="photo" id="photo"></div>
-        <div class="heat" id="heat"></div>
         <svg class="seg" id="seg" viewBox="0 0 300 200" preserveAspectRatio="none">
-          <ellipse cx="150" cy="96" rx="20" ry="40" fill="none" stroke="#6fe3c4" stroke-width="2" stroke-dasharray="6 5"/>
+          <path id="contour" fill="none" stroke="#39d39f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
         </svg>
-        <div class="legend"><span class="dot"></span>AI 주목 영역</div>
+        <div class="legend"><span class="line"></span><span id="legendShape">목젖 윤곽선</span></div>
         <div class="analyzing" id="analyzing"><div class="spin"></div>분석 중…</div>
       </div>
     </div>
-    <div class="ctrl"><button class="toggle" id="heatToggle">히트맵 끄기</button></div>
+    <div class="ctrl"><button class="toggle" id="outlineToggle">윤곽선 끄기</button></div>
     <div class="nav2">
       <button class="back" id="backTo1">이전</button>
       <button class="pbtn" id="analyzeBtn">분석하기</button>
@@ -243,6 +241,9 @@ function render(){
   $("vScore").textContent = state.score + " / 8";
   $("vClass").textContent = state.klass;
   $("vInput").textContent = state.f.age + "세 · " + state.f.sex + " · BMI " + state.f.bmi;
+  const isV = state.shape.indexOf("V") === 0;
+  $("contour").setAttribute("d", isV ? "M138 78 L150 124 L162 78" : "M138 78 L138 104 Q138 124 150 124 Q162 124 162 104 L162 78");
+  $("legendShape").textContent = "목젖 윤곽선 · " + state.shape;
 }
 
 // 데모용 임시 분석 (설문 + 사진 결합). 서버 붙기 전까지만.
@@ -274,13 +275,12 @@ function setDefaults(){
   updateBmi();
 }
 
-// 히트맵 켜기/끄기
-let heatOn = true;
-$("heatToggle").addEventListener("click", function(){
-  heatOn = !heatOn;
-  $("heat").classList.toggle("off", !heatOn);
-  $("seg").style.opacity = heatOn ? "1" : "0";
-  $("heatToggle").textContent = heatOn ? "히트맵 끄기" : "히트맵 켜기";
+// 윤곽선 켜기/끄기
+let outlineOn = true;
+$("outlineToggle").addEventListener("click", function(){
+  outlineOn = !outlineOn;
+  $("seg").classList.toggle("off", !outlineOn);
+  $("outlineToggle").textContent = outlineOn ? "윤곽선 끄기" : "윤곽선 켜기";
 });
 
 // BMI 실시간 계산
