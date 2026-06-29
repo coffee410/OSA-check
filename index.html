@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OSA Check — 검사</title>
+<style>
+:root{
+  --bg:#f4f4f2; --card:#ffffff; --line:#e6e4dd; --line2:#d3d1c7;
+  --text:#1f1f1d; --muted:#6b6a64; --hint:#97968f;
+  --accent:#1d9e75; --accent-bg:#e1f5ee;
+  --danger:#c0392b; --danger-bg:#fdecea; --danger-line:#f3c0bb;
+  --warn:#b07400; --warn-bg:#faf0db;
+  --ok:#3b7a1f; --ok-bg:#eaf3de;
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#1a1a18; --card:#262624; --line:#3a3a37; --line2:#48483f;
+    --text:#f2f1ec; --muted:#a9a89f; --hint:#86857c;
+    --accent:#5dcaa5; --accent-bg:#0f3d31;
+    --danger:#f0918a; --danger-bg:#3a1714; --danger-line:#5a201b;
+    --warn:#f0b95a; --warn-bg:#2e2207;
+    --ok:#9ec96a; --ok-bg:#1c2a0f; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;line-height:1.5}
+.app{max-width:430px;margin:0 auto;min-height:100vh;padding:0 16px 28px}
+.bar{display:flex;align-items:center;gap:10px;padding:18px 2px 10px}
+.bar h1{font-size:18px;font-weight:600;margin:0}
+.bar .sub{font-size:12px;color:var(--hint)}
+.steps{display:flex;gap:6px;margin:6px 2px 16px}
+.step{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:var(--hint);padding:7px 0;border-radius:8px;background:var(--card);border:1px solid var(--line)}
+.step .n{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;background:var(--line2);color:var(--text)}
+.step.active{color:var(--text);border-color:var(--accent)}
+.step.active .n,.step.done .n{background:var(--accent);color:#fff}
+.screen{display:none}
+.screen.on{display:block}
+.survey{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:4px 14px;margin-bottom:14px}
+.srow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.srow:last-child{border-bottom:none}
+.srow input[type=number],.srow select{width:108px;padding:7px 9px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);color:var(--text);font-size:14px;text-align:right}
+.srow .ro{color:var(--muted)}
+.chks{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:11px 0 12px}
+.chks label{display:flex;align-items:center;gap:7px;font-size:14px;cursor:pointer}
+.src{display:flex;gap:8px;margin-bottom:10px}
+.src button,.src label{flex:1;text-align:center;font-size:13px;padding:9px 0;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--text);cursor:pointer}
+.hero{position:relative;perspective:900px;border-radius:var(--radius);margin-bottom:8px}
+.tilt{position:relative;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);transition:transform .08s ease-out;transform-style:preserve-3d}
+.photo,.photo svg,.photo img{display:block;width:100%;height:auto}
+.photo img{aspect-ratio:3/2;object-fit:cover}
+.heat{position:absolute;inset:0;background:radial-gradient(circle at 50% 46%, rgba(225,75,74,.72), rgba(239,159,39,.5) 32%, rgba(240,153,123,.28) 52%, rgba(240,153,123,0) 70%);pointer-events:none;transition:opacity .25s}
+.heat.off{opacity:0}
+.seg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .25s}
+.legend{position:absolute;left:10px;bottom:10px;display:flex;align-items:center;gap:6px;font-size:11px;color:#fff;background:rgba(0,0,0,.42);padding:4px 8px;border-radius:20px}
+.legend .dot{width:9px;height:9px;border-radius:50%;background:#e24b4a}
+.ctrl{display:flex;justify-content:flex-end;margin:0 2px 14px}
+.toggle{font-size:12px;color:var(--muted);background:none;border:none;cursor:pointer}
+.pbtn{width:100%;padding:13px 0;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:#fff}
+.nav2{display:flex;gap:10px}
+.nav2 .back{flex:0 0 92px;padding:13px 0;border-radius:10px;font-size:15px;cursor:pointer;border:1px solid var(--line2);background:var(--card);color:var(--text)}
+.risk{border-radius:var(--radius);padding:16px;margin-bottom:14px;border:1px solid}
+.risk .row{display:flex;justify-content:space-between;align-items:center}
+.risk .lab{font-size:13px;font-weight:600}
+.risk .badge{font-size:12px;padding:2px 10px;border-radius:20px;border:1px solid currentColor}
+.risk .pct{font-size:34px;font-weight:600;margin-top:6px}
+.risk .pct span{font-size:18px;font-weight:500}
+.rows{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:2px 14px;margin-bottom:16px}
+.r{display:flex;justify-content:space-between;align-items:center;padding:11px 0;font-size:14px;border-bottom:1px solid var(--line)}
+.r:last-child{border-bottom:none}
+.r .k{color:var(--muted)}
+.r .v{font-weight:500}
+.actions{display:flex;gap:10px}
+.actions button{flex:1;padding:12px 0;border-radius:10px;font-size:14px;cursor:pointer;border:1px solid var(--line2);background:var(--card);color:var(--text)}
+.note{font-size:12px;color:var(--hint);text-align:center;padding:14px 8px 0}
+.demo-badge{font-size:11px;color:var(--warn);background:var(--warn-bg);border:1px solid var(--warn);border-radius:20px;padding:2px 9px;display:none;white-space:nowrap;align-self:center}
+.demo-badge.on{display:inline-block}
+.analyzing{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:rgba(20,16,16,.55);color:#fff;font-size:13px;z-index:2}
+.analyzing.on{display:flex}
+.spin{width:30px;height:30px;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="bar">
+    <div style="flex:1">
+      <h1>OSA Check</h1>
+      <div class="sub" id="caseSub">케이스 #0042 · 2026-06-29</div>
+    </div>
+    <span class="demo-badge" id="demoBadge">데모 · 임시 수치</span>
+  </div>
+
+  <div class="steps">
+    <div class="step active" data-s="1"><span class="n">1</span>설문</div>
+    <div class="step" data-s="2"><span class="n">2</span>사진</div>
+    <div class="step" data-s="3"><span class="n">3</span>결과</div>
+  </div>
+
+  <!-- 1. 설문 -->
+  <section class="screen on" id="screen1">
+    <div class="survey">
+      <div class="srow"><span>나이</span><input id="age" type="number" value="54"></div>
+      <div class="srow"><span>성별</span><select id="sex"><option>남</option><option>여</option></select></div>
+      <div class="srow"><span>키 (cm)</span><input id="height" type="number" value="172"></div>
+      <div class="srow"><span>몸무게 (kg)</span><input id="weight" type="number" value="82"></div>
+      <div class="srow"><span>BMI</span><span class="ro" id="bmiOut">—</span></div>
+      <div class="srow"><span>목둘레 (cm)</span><input id="neck" type="number" value="42"></div>
+      <div class="chks">
+        <label><input id="snore" type="checkbox" checked> 코골이</label>
+        <label><input id="apnea" type="checkbox" checked> 무호흡 목격</label>
+        <label><input id="htn" type="checkbox"> 고혈압</label>
+        <label><input id="sleepy" type="checkbox" checked> 주간 졸림</label>
+      </div>
+    </div>
+    <button class="pbtn" id="toStep2">다음</button>
+  </section>
+
+  <!-- 2. 사진 -->
+  <section class="screen" id="screen2">
+    <div class="src">
+      <button id="sampleBtn">샘플 사진</button>
+      <label>이미지 업로드<input id="fileInput" type="file" accept="image/*" hidden></label>
+    </div>
+    <div class="hero" id="hero">
+      <div class="tilt" id="tilt">
+        <div class="photo" id="photo"></div>
+        <div class="heat" id="heat"></div>
+        <svg class="seg" id="seg" viewBox="0 0 300 200" preserveAspectRatio="none">
+          <ellipse cx="150" cy="96" rx="20" ry="40" fill="none" stroke="#6fe3c4" stroke-width="2" stroke-dasharray="6 5"/>
+        </svg>
+        <div class="legend"><span class="dot"></span>AI 주목 영역</div>
+        <div class="analyzing" id="analyzing"><div class="spin"></div>분석 중…</div>
+      </div>
+    </div>
+    <div class="ctrl"><button class="toggle" id="heatToggle">히트맵 끄기</button></div>
+    <div class="nav2">
+      <button class="back" id="backTo1">이전</button>
+      <button class="pbtn" id="analyzeBtn">분석하기</button>
+    </div>
+  </section>
+
+  <!-- 3. 결과 -->
+  <section class="screen" id="screen3">
+    <div class="risk" id="riskCard">
+      <div class="row"><span class="lab">OSA 위험도</span><span class="badge" id="riskBadge">높음</span></div>
+      <div class="pct" id="riskPct">72<span>%</span></div>
+    </div>
+    <div class="rows">
+      <div class="r"><span class="k">목젖 모양</span><span class="v" id="vShape">U형 · 신뢰도 0.81</span></div>
+      <div class="r"><span class="k">설문 (STOP-BANG)</span><span class="v" id="vScore">6 / 8</span></div>
+      <div class="r"><span class="k">분류</span><span class="v" id="vClass">OSA 의심</span></div>
+      <div class="r"><span class="k">입력 요약</span><span class="v" id="vInput">54세 · 남 · BMI 27.7</span></div>
+    </div>
+    <div class="actions">
+      <button id="restartBtn">처음으로</button>
+      <button id="saveBtn">결과 저장</button>
+    </div>
+  </section>
+
+  <div class="note" id="note">설문을 입력하고 [다음]을 누르세요.</div>
+</div>
+
+<script>
+// ===== 데이터 계약 =====
+// 입력 = { photo, age, sex, bmi, neck, snore, apnea, htn, sleepy }   (AHI는 입력 아님 — 학습 라벨)
+// 출력 = { risk, klass, shape, shapeConfidence, stopbang }
+const state = { caseId:"0042", date:"2026-06-29", image:null, uploaded:false,
+  risk:72, shape:"U형", shapeConf:0.81, klass:"OSA 의심", score:6, f:{age:54,sex:"남",bmi:27.7} };
+
+// ===== 서버 연결 지점: 실제 배포 시 이 함수만 교체 =====
+async function analyzeOnServer(payload){
+  // const res = await fetch("/api/analyze", {method:"POST", body: JSON.stringify(payload)});
+  // return await res.json();
+  return null;
+}
+
+const $ = function(id){ return document.getElementById(id); };
+
+const sampleMouthSVG = '<svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">'
+  + '<rect width="300" height="200" fill="#7d3b34"/>'
+  + '<ellipse cx="150" cy="100" rx="132" ry="82" fill="#9c4f44"/>'
+  + '<ellipse cx="150" cy="102" rx="104" ry="64" fill="#4a1818"/>'
+  + '<path d="M80 78 Q150 48 220 78" fill="none" stroke="#b06a60" stroke-width="6" opacity="0.7"/>'
+  + '<ellipse cx="150" cy="166" rx="92" ry="34" fill="#b5675c"/>'
+  + '<ellipse cx="90" cy="110" rx="16" ry="30" fill="#9e4f47"/>'
+  + '<ellipse cx="210" cy="110" rx="16" ry="30" fill="#9e4f47"/>'
+  + '<ellipse cx="150" cy="94" rx="10" ry="30" fill="#c87b71"/>'
+  + '</svg>';
+
+function riskStyle(v){
+  if(v >= 66) return { label:"높음", c:"var(--danger)", bg:"var(--danger-bg)", ln:"var(--danger-line)" };
+  if(v >= 34) return { label:"보통", c:"var(--warn)",   bg:"var(--warn-bg)",   ln:"var(--warn)" };
+  return            { label:"낮음", c:"var(--ok)",     bg:"var(--ok-bg)",     ln:"var(--ok)" };
+}
+
+function readForm(){
+  const h = +$("height").value || 0, w = +$("weight").value || 0;
+  const bmi = h > 0 ? +(w / Math.pow(h/100, 2)).toFixed(1) : 0;
+  return { age:+$("age").value||0, sex:$("sex").value, bmi:bmi, neck:+$("neck").value||0,
+    snore:$("snore").checked, apnea:$("apnea").checked, htn:$("htn").checked, sleepy:$("sleepy").checked };
+}
+
+// STOP-BANG 점수 (0~8)
+function stopBang(f){
+  let s = 0;
+  if(f.snore) s++;
+  if(f.sleepy) s++;
+  if(f.apnea) s++;
+  if(f.htn) s++;
+  if(f.bmi > 35) s++;
+  if(f.age > 50) s++;
+  if(f.neck > 40) s++;
+  if(f.sex === "남") s++;
+  return s;
+}
+
+function updateBmi(){
+  const h = +$("height").value || 0, w = +$("weight").value || 0;
+  $("bmiOut").textContent = h > 0 ? (w / Math.pow(h/100, 2)).toFixed(1) : "—";
+}
+
+function goStep(n){
+  [1,2,3].forEach(function(i){ $("screen"+i).classList.toggle("on", i === n); });
+  document.querySelectorAll(".step").forEach(function(el){
+    const s = +el.dataset.s;
+    el.classList.toggle("active", s === n);
+    el.classList.toggle("done", s < n);
+  });
+  if(n === 1) $("note").textContent = "설문을 입력하고 [다음]을 누르세요.";
+  if(n === 2) $("note").textContent = "샘플 사진을 쓰거나 사진을 업로드한 뒤 [분석하기]를 누르세요.";
+  window.scrollTo(0, 0);
+}
+
+function render(){
+  $("caseSub").textContent = "케이스 #" + state.caseId + " · " + state.date;
+  $("photo").innerHTML = state.image ? ('<img src="' + state.image + '" alt="목젖 사진">') : sampleMouthSVG;
+  const rs = riskStyle(state.risk);
+  $("riskPct").innerHTML = state.risk + "<span>%</span>";
+  $("riskBadge").textContent = rs.label;
+  const card = $("riskCard");
+  card.style.background = rs.bg; card.style.borderColor = rs.ln; card.style.color = rs.c;
+  $("vShape").textContent = state.shape + " · 신뢰도 " + state.shapeConf.toFixed(2);
+  $("vScore").textContent = state.score + " / 8";
+  $("vClass").textContent = state.klass;
+  $("vInput").textContent = state.f.age + "세 · " + state.f.sex + " · BMI " + state.f.bmi;
+}
+
+// 데모용 임시 분석 (설문 + 사진 결합). 서버 붙기 전까지만.
+function analyze(){
+  $("analyzing").classList.add("on");
+  setTimeout(function(){
+    const f = readForm();
+    const score = stopBang(f);
+    const qRisk = Math.round(score / 8 * 100);
+    const imgRisk = state.uploaded ? Math.floor(30 + Math.random()*55) : 70;
+    const final = Math.round(0.5*qRisk + 0.5*imgRisk);
+    state.risk = final;
+    state.score = score;
+    state.f = f;
+    state.shape = state.uploaded ? (Math.random() < 0.5 ? "V형" : "U형") : "U형";
+    state.shapeConf = state.uploaded ? +(0.6 + Math.random()*0.35).toFixed(2) : 0.81;
+    state.klass = final >= 50 ? "OSA 의심" : "정상 범위";
+    render();
+    $("analyzing").classList.remove("on");
+    $("demoBadge").classList.add("on");
+    goStep(3);
+    $("note").textContent = "설문 + 사진을 합쳐 임시(데모) 분석한 결과입니다. 실제 수치는 서버 모델 연결 시 나옵니다.";
+  }, 900);
+}
+
+function setDefaults(){
+  $("age").value = 54; $("sex").value = "남"; $("height").value = 172; $("weight").value = 82; $("neck").value = 42;
+  $("snore").checked = true; $("apnea").checked = true; $("htn").checked = false; $("sleepy").checked = true;
+  updateBmi();
+}
+
+// 히트맵 켜기/끄기
+let heatOn = true;
+$("heatToggle").addEventListener("click", function(){
+  heatOn = !heatOn;
+  $("heat").classList.toggle("off", !heatOn);
+  $("seg").style.opacity = heatOn ? "1" : "0";
+  $("heatToggle").textContent = heatOn ? "히트맵 끄기" : "히트맵 켜기";
+});
+
+// BMI 실시간 계산
+$("height").addEventListener("input", updateBmi);
+$("weight").addEventListener("input", updateBmi);
+
+// 화면 이동
+$("toStep2").addEventListener("click", function(){ render(); goStep(2); });
+$("backTo1").addEventListener("click", function(){ goStep(1); });
+$("analyzeBtn").addEventListener("click", analyze);
+$("restartBtn").addEventListener("click", function(){
+  setDefaults(); state.image = null; state.uploaded = false; render();
+  $("demoBadge").classList.remove("on"); goStep(1);
+});
+
+// 사진 선택
+$("sampleBtn").addEventListener("click", function(){
+  state.image = null; state.uploaded = false; render();
+  $("note").textContent = "샘플 사진을 사용합니다. [분석하기]를 누르세요.";
+});
+$("fileInput").addEventListener("change", function(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(){
+    state.image = reader.result; state.uploaded = true; render();
+    $("note").textContent = "사진을 추가했습니다. [분석하기]를 누르세요.";
+  };
+  reader.readAsDataURL(file);
+});
+$("saveBtn").addEventListener("click", function(){ alert("데모: 결과 저장은 서버 연동 시 동작합니다."); });
+
+// 2.5D 틸트 효과
+const hero = $("hero"), tilt = $("tilt");
+hero.addEventListener("pointermove", function(e){
+  const r = hero.getBoundingClientRect();
+  const px = (e.clientX - r.left) / r.width - 0.5;
+  const py = (e.clientY - r.top) / r.height - 0.5;
+  tilt.style.transform = "rotateY(" + (px*8) + "deg) rotateX(" + (-py*8) + "deg)";
+});
+hero.addEventListener("pointerleave", function(){ tilt.style.transform = "rotateY(0) rotateX(0)"; });
+
+// 초기화
+setDefaults();
+render();
+goStep(1);
+</script>
+</body>
+</html>
