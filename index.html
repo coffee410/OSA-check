@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OSA Check — 검사</title>
+<meta name="theme-color" content="#1d9e75">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="OSA Check">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{
   --bg:#f4f4f2; --card:#ffffff; --line:#e6e4dd; --line2:#d3d1c7;
@@ -327,6 +334,9 @@ hero.addEventListener("pointerleave", function(){ tilt.style.transform = "rotate
 setDefaults();
 render();
 goStep(1);
+
+// PWA 서비스워커 등록
+if ("serviceWorker" in navigator) { window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
 </script>
 </body>
 </html>
